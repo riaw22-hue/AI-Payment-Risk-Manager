@@ -74,7 +74,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "https://ai-payment-risk-manager.onrender.com/predict",
+        "https://ai-payment-risk-manager-1.onrender.com/predict",
         {
           method: "POST",
           headers: {
