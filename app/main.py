@@ -21,6 +21,7 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "https://ai-payment-risk-manager.vercel.app",
+        "https://ai-payment-risk-manager-git-main-riaw2230-6528s-projects.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
