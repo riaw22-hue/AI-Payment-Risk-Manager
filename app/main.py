@@ -6,7 +6,9 @@ import pandas as pd
 from pathlib import Path
 
 
-# Create FastAPI app
+# =========================
+# CREATE FASTAPI APP
+# =========================
 app = FastAPI(title="AI Payment Risk Manager")
 
 
@@ -15,14 +17,17 @@ app = FastAPI(title="AI Payment Risk Manager")
 # =========================
 app.add_middleware(
     CORSMiddleware,
+
+    # Allow local frontend + all Vercel deployments
+    allow_origin_regex=r"https://.*\.vercel\.app",
+
     allow_origins=[
         "http://localhost:5177",
         "http://127.0.0.1:5177",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "https://ai-payment-risk-manager.vercel.app",
-        "https://ai-payment-risk-manager-git-main-riaw2230-6528s-projects.vercel.app",
     ],
+
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -33,7 +38,13 @@ app.add_middleware(
 # LOAD TRAINED MODEL
 # =========================
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = BASE_DIR / "backend" / "model" / "fraud_model.pkl"
+
+MODEL_PATH = (
+    BASE_DIR
+    / "backend"
+    / "model"
+    / "fraud_model.pkl"
+)
 
 model = joblib.load(MODEL_PATH)
 
@@ -65,6 +76,7 @@ def home():
 @app.post("/predict")
 def predict(transaction: Transaction):
 
+    # Create dataframe for ML model
     data = pd.DataFrame([{
         "amount": transaction.amount,
         "oldbalanceOrg": transaction.oldbalanceOrg,
@@ -73,17 +85,29 @@ def predict(transaction: Transaction):
         "newbalanceDest": transaction.newbalanceDest
     }])
 
+    # ML prediction
     prediction = model.predict(data)[0]
+
+    # Fraud probability
     probability = model.predict_proba(data)[0][1]
 
-    # Risk classification
+
+    # =========================
+    # RISK CLASSIFICATION
+    # =========================
     if probability >= 0.70:
         risk = "HIGH"
+
     elif probability >= 0.30:
         risk = "MEDIUM"
+
     else:
         risk = "LOW"
 
+
+    # =========================
+    # RESPONSE
+    # =========================
     return {
         "fraud_prediction": int(prediction),
         "fraud_probability": round(float(probability), 4),
