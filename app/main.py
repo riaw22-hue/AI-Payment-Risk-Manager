@@ -18,7 +18,7 @@ app = FastAPI(title="AI Payment Risk Manager")
 app.add_middleware(
     CORSMiddleware,
     # Allow local frontend + Vercel deployments
-    allow_origin_regex=r"https://.*\\.vercel\\.app",
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_origins=[
         "http://localhost:5177",
         "http://127.0.0.1:5177",
